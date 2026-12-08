@@ -30,11 +30,11 @@ FILES_TO_CREATE = [
     BASE_DIR / "data" / "raw" / ".gitkeep",
     BASE_DIR / "data" / "processed" / ".gitkeep",
     
-    # Models: mỗi thuật toán có thư mục riêng, chỉ Softmax được triển khai trước
+    # Models: mỗi thuật toán có thư mục riêng
     BASE_DIR / "models" / "__init__.py",
-    BASE_DIR / "models" / "softmax" / "train.py",
-    BASE_DIR / "models" / "softmax" / "evaluate.ipynb",
-    BASE_DIR / "models" / "softmax" / "export_excel.py",
+    BASE_DIR / "models" / "logistic_regression" / "train.py",
+    BASE_DIR / "models" / "logistic_regression" / "evaluate.ipynb",
+    BASE_DIR / "models" / "logistic_regression" / "export_excel.py",
     BASE_DIR / "models" / "knn" / ".gitkeep",
     BASE_DIR / "models" / "naive_bayes" / ".gitkeep",
     BASE_DIR / "models" / "svm" / ".gitkeep",
