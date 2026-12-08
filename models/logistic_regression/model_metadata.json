@@ -1,6 +1,6 @@
 {
   "model_file": "model.joblib",
-  "model_name": "Softmax",
+  "model_name": "Logistic Regression",
   "estimator": "LogisticRegression",
   "configuration": "GridSearch",
   "parameters": {

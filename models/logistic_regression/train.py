@@ -13,7 +13,7 @@ from models.common import library_versions, read_split, timestamp
 model_dir = Path(__file__).resolve().parent
 X_train, y_train = read_split("train")
 
-# 2. Tạo pipeline và khai báo các giá trị C cần thử.
+# 2. Logistic Regression đa lớp; scaler được fit riêng trong từng fold.
 model = Pipeline([
     ("scaler", StandardScaler()),
     ("model", LogisticRegression(solver="lbfgs", max_iter=5000, random_state=42)),

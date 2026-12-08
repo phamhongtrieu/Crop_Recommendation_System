@@ -14,7 +14,7 @@ PROJECT_DIR = Path(__file__).resolve().parents[1]
 class TestCropModel(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        model_dir = PROJECT_DIR / "models" / "softmax"
+        model_dir = PROJECT_DIR / "models" / "logistic_regression"
         model_path = model_dir / "model.joblib"
         metadata_path = model_dir / "model_metadata.json"
         if not model_path.is_file() or not metadata_path.is_file():
@@ -62,7 +62,7 @@ class TestCropModel(unittest.TestCase):
         from models.reporting import SUMMARY_COLUMNS, TABLE_NAMES
 
         result = json.loads(
-            (PROJECT_DIR / "models" / "softmax" / "evaluation_results.json").read_text(encoding="utf-8")
+            (PROJECT_DIR / "models" / "logistic_regression" / "evaluation_results.json").read_text(encoding="utf-8")
         )
         self.assertEqual(set(result["tables"]), {"Tong_hop", "GridSearch"})
         self.assertEqual(len(result["tables"]["Tong_hop"]), 1)
@@ -87,7 +87,7 @@ class TestCropModel(unittest.TestCase):
             for name in TABLE_NAMES:
                 expected = pd.DataFrame(result["tables"][name])
                 saved = pd.read_excel(workbook, sheet_name=name)
-                saved = saved.loc[saved["Model"] == "Softmax"].reset_index(drop=True)
+                saved = saved.loc[saved["Model"] == "Logistic Regression"].reset_index(drop=True)
                 pd.testing.assert_frame_equal(saved, expected, check_dtype=False, atol=1e-12)
         for row in result["tables"]["Tong_hop"]:
             self.assertEqual(row["Configuration"], "GridSearch")

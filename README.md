@@ -6,7 +6,7 @@
 Dataset gồm **2.200 mẫu, 22 loại cây**, mỗi loại 100 mẫu. Dữ liệu được chia có
 phân tầng theo nhãn: **1.760 mẫu train và 440 mẫu test**, `random_state=42`.
 
-Hiện đã huấn luyện **Softmax, Decision Tree, KNN, SVM và Random Forest**.
+Hiện đã huấn luyện **Logistic Regression, Decision Tree, KNN, SVM và Random Forest**.
 Backend hiện sử dụng **Random Forest** tại
 `models/random_forest/model.joblib`.
 
@@ -23,7 +23,7 @@ models/
   common.py                         # Đọc dữ liệu, thời gian và phiên bản thư viện
   reporting.py                      # Tổng hợp kết quả đánh giá thành Excel
   model_evaluation_results.xlsx     # Báo cáo chung cho các mô hình đã đánh giá
-  softmax/
+  logistic_regression/
     train.py
     evaluate.ipynb
     export_excel.py
@@ -72,7 +72,7 @@ src/
   input_config.py                   # Min/Max từ CSV raw, dùng chung cho Frontend/Backend
   preprocessing.py                  # Làm sạch và chia dữ liệu
   download_data.py                   # Tải dataset
-  test_model.py                      # Kiểm tra Softmax, checkpoint và Excel
+  test_model.py                      # Kiểm tra Logistic Regression, checkpoint và Excel
 backend/                            # REST API FastAPI
 frontend/                           # Giao diện Streamlit
 tests/                              # Kiểm tra Backend
@@ -233,19 +233,22 @@ và GridSearchCV với hai chỉ số Accuracy, F1-macro. Siêu tham số đư�
 **F1-macro validation trung bình** (`refit="f1_macro"`), sau đó mô hình tốt nhất
 được fit lại trên toàn bộ train. Tập test chỉ dùng để đánh giá cuối cùng.
 
-### Softmax
+### Logistic Regression
+
+Sử dụng **hồi quy logistic đa lớp (Multinomial Logistic Regression)** để phân loại
+22 loại cây. Mô hình dùng hàm softmax để tính xác suất của từng lớp.
 
 Chạy từ thư mục gốc:
 
 ```powershell
-python -m models.softmax.train
+python -m models.logistic_regression.train
 ```
 
 Script dùng `Pipeline(StandardScaler, LogisticRegression)` với `solver="lbfgs"`,
 `max_iter=5000`, `random_state=42`. StandardScaler được fit riêng trên train của
 từng fold. Lưới tham số: `model__C = [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]`.
 
-Sau khi train, mở [evaluate.ipynb của Softmax](models/softmax/evaluate.ipynb),
+Sau khi train, mở [evaluate.ipynb của Logistic Regression](models/logistic_regression/evaluate.ipynb),
 chọn kernel Python của môi trường dự án và chạy **Run All**. Notebook hiển thị
 siêu tham số tốt nhất, bảng tổng hợp, toàn bộ kết quả GridSearch và lưu JSON cùng
 metadata.
@@ -357,7 +360,7 @@ Mỗi thuật toán lưu kết quả trong thư mục riêng:
 | `train.py` | Tìm siêu tham số, fit và lưu mô hình tốt nhất |
 | `evaluate.ipynb` | Đánh giá mô hình, xem bảng kết quả và lưu JSON |
 | `export_excel.py` | Tổng hợp các kết quả đã đánh giá vào Excel chung |
-| `model.joblib` | Mô hình tốt nhất đã fit; Softmax, KNN và SVM lưu cả scaler trong pipeline |
+| `model.joblib` | Mô hình tốt nhất đã fit; Logistic Regression, KNN và SVM lưu cả scaler trong pipeline |
 | `training_results.joblib` | Dictionary gồm `search` (GridSearchCV đã fit), `finished_at`, `versions` |
 | `model_metadata.json` | Đặc trưng, nhãn, tham số, phiên bản thư viện và điểm CV/test |
 | `evaluation_results.json` | Hai bảng `Tong_hop` và `GridSearch`; Random Forest lưu thêm Feature Importance |
@@ -368,7 +371,7 @@ Sau khi chạy notebook đánh giá, xuất báo cáo chung:
 python -m models.reporting
 ```
 
-Các lệnh `python -m models.softmax.export_excel`,
+Các lệnh `python -m models.logistic_regression.export_excel`,
 `python -m models.decision_tree.export_excel`,
 `python -m models.knn.export_excel`,
 `python -m models.svm.export_excel` và
@@ -395,13 +398,13 @@ Các chỉ số dưới đây lấy từ `model_metadata.json` của từng thu�
 
 | Mô hình | CV F1-macro | Test Accuracy | Test F1-macro |
 | --- | ---: | ---: | ---: |
-| Softmax | 97,76% | 98,41% | 98,40% |
+| Logistic Regression | 97,76% | 98,41% | 98,40% |
 | Decision Tree | 98,17% | 98,64% | 98,62% |
 | KNN | 97,54% | 98,18% | 98,17% |
 | SVM | 98,46% | 99,09% | 99,09% |
 | Random Forest | 99,43% | 99,55% | 99,55% |
 
-Softmax được chọn với `C=100`. Decision Tree được chọn với `criterion="entropy"`,
+Logistic Regression được chọn với `C=100`. Decision Tree được chọn với `criterion="entropy"`,
 `max_depth=12`, `min_samples_split=10`, `min_samples_leaf=1`;
 cây đã fit có độ sâu 11, 40 lá và 79 nút.
 KNN được chọn với `knn__n_neighbors=5`, `knn__weights="distance"`, `knn__p=1`.
@@ -420,12 +423,12 @@ Chạy toàn bộ kiểm thử Backend, Frontend và model:
 python -m pytest tests frontend/test_app.py src/test_model.py -q
 ```
 
-Chỉ kiểm tra Softmax, checkpoint và Excel:
+Chỉ kiểm tra Logistic Regression, checkpoint và Excel:
 
 ```powershell
 python -m pytest src/test_model.py -q
 ```
 
-Các kiểm thử Softmax cần có model, checkpoint, metadata, CSV processed và báo cáo
+Các kiểm thử Logistic Regression cần có model, checkpoint, metadata, CSV processed và báo cáo
 Excel tương ứng. `src/test_model.py` đối chiếu model đã lưu với checkpoint,
 kiểm tra điểm test, xác suất và các bảng Excel. Kiểm thử không ghi đè các artifact đã lưu.
